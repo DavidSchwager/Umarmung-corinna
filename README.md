@@ -2,30 +2,34 @@
 
 Der Countdown, bis ich Corinna wieder umarmen kann: <https://umarmung.davidschwager.com>
 
-Die ganze Seite liegt in `public/`. Es gibt keinen Build-Schritt.
+Auf der Tasche sitzt ein Knopf. Wer ihn drückt, bekommt ein Herz unter den Finger, das weglaufen will.
+Wer es am längsten festhält, steht oben auf der Bestenliste, die alle Besucher teilen.
 
-## Neues Datum
+## Einstellen
 
-Oben in `public/countdown.js`:
-
-- `ZIEL`: der Moment der Umarmung. `+01:00` ist Winterzeit, `+02:00` Sommerzeit.
-- `START`: ab wann die Naht wächst.
-
-Überschrift, Etikett und Naht richten sich danach. Wer die letzten Sekunden vorab sehen will,
-hängt `#finale` an die Adresse.
+- **Datum:** oben in `public/countdown.js`. `ZIEL` ist der Moment der Umarmung (`+01:00` ist Winterzeit,
+  `+02:00` Sommerzeit), `START` der Beginn der Naht. Überschrift, Etikett und Naht richten sich danach.
+  Wer die letzten Sekunden vorab sehen will, hängt `#finale` an die Adresse.
+- **Schwierigkeit:** oben in `public/lauf.js`. `tempo` sagt, wie schnell das Herz mit der Zeit wird,
+  `GRIFF`, wie nah der Finger dranbleiben muss.
+- **Sprüche:** oben in `public/spiel.js`.
 
 ## Veröffentlichen
 
-Beide Wege setzen voraus, dass `davidschwager.com` im selben Cloudflare-Konto liegt und es für
-`umarmung` dort noch keinen DNS-Eintrag gibt. Sie beginnen im
-[Cloudflare-Dashboard unter Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages).
-
-**Von Hand:** **Create application**, **Get started**, **Drag and drop your files**. Den Inhalt von
-`public/` hochladen, **Deploy site**, danach im Projekt unter **Custom domains** die Adresse
-`umarmung.davidschwager.com` eintragen.
-
-**Automatisch bei jedem Push:** **Create application**, **GitHub**, dieses Repository auswählen,
-**Save and Deploy**. Der Projektname muss `umarmung-corinna` lauten. Die Adresse steht schon in
-`wrangler.jsonc`.
+Jeder Push auf `main` geht von selbst online: Cloudflare baut das Projekt `umarmung-corinna` aus diesem
+Repository. Es gibt keinen Build-Schritt. Cloudflare liefert den Ordner `public/` aus, `src/bestenliste.js`
+beantwortet nur `/api/`.
 
 Lokal ansehen: `npx wrangler dev`
+
+## Bestenliste
+
+Gespeichert werden Name, Zeit und Zeitpunkt, sonst nichts. Jeder Name steht einmal da, mit seiner besten Zeit.
+Die Daten liegen in einem Durable Object, das Cloudflare beim ersten Deploy selbst anlegt.
+
+Einen Eintrag löschen: im Cloudflare-Dashboard unter **Durable Objects** die `Bestenliste` öffnen, auf
+**Data Studio** klicken, als Namen `umarmung` eingeben und im Reiter **Query** ausführen:
+
+```sql
+DELETE FROM liste WHERE name = 'Name';
+```

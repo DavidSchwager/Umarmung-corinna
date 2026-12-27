@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_AT">
 <meta property="og:title" content="Bis ich Corinna wieder umarmen kann">
-<meta property="og:description" content="Der Countdown läuft. Drücken üben geht schon jetzt.">
+<meta property="og:description" content="Der Countdown läuft. Und wie lange hältst du mein Herz fest?">
 <meta property="og:url" content="https://umarmung.davidschwager.com/">
 <meta property="og:image" content="https://umarmung.davidschwager.com/bilder/vorschau.jpg">
 <meta property="og:image:width" content="1200">
@@ -20,6 +20,7 @@
 <link rel="apple-touch-icon" href="bilder/icon-180.png">
 <link rel="preload" href="schriften/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schriften/borel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="lauf.js">
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
@@ -70,26 +71,55 @@
         <div><i></i><i></i><span>Sekunden</span></div>
       </div>
       <p class="satz"><span id="satz-vor">bis ich</span> <img src="bilder/corinna.webp" width="740" height="165" alt="Corinna"> <span id="satz-nach">wieder umarmen kann</span></p>
-      <p class="urteil"><b id="dauer" aria-hidden="true"></b><span id="urteil" role="status"></span></p>
-      <button id="knopf" type="button" aria-label="Drück mich! Gedrückt halten für eine Probeumarmung.">Drück<br>mich!</button>
+      <p class="ausgang" role="status"><b id="ausgang"></b> <span class="nur-vorlesen" id="gehalten"></span> <span id="urteil"></span></p>
+      <form class="eintrag" id="eintrag" hidden>
+        <div class="band">
+          <label class="nur-vorlesen" for="name">Dein Name für die Bestenliste</label>
+          <input class="name" id="name" type="text" maxlength="16" placeholder="Dein Name" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+          <button type="submit">Einnähen</button>
+        </div>
+      </form>
+      <button id="knopf" type="button"><span id="knopf-text">Drück<br>mich!</span> <span class="nur-vorlesen">Dann springt ein Herz heraus. Halt es so lange fest, wie du kannst. Auf der Tastatur: Leertaste, dann mit den Pfeiltasten folgen.</span></button>
+    </div>
+
+    <div class="spiel" aria-hidden="true">
+      <svg class="leine" viewBox="0 0 400 726"><g class="garn"><path/><path/><path/></g><circle id="hand" r="50"/></svg>
+      <div class="ausreisser" id="ausreisser" data-miene="froh">
+        <img src="bilder/herz.webp" width="363" height="357" alt="">
+        <svg viewBox="-66 -62 132 130">
+          <g class="froh"><path d="M-24-6q7-9.5 14 0M10-6q7-9.5 14 0M-9 9q9 9.5 18 0"/></g>
+          <g class="trotzig"><path d="M-24-14l12 6.5-12 6.5M24-14l-12 6.5 12 6.5M-9 13q4.5-7 9 0 4.5 7 9 0"/></g>
+          <g class="frech"><circle class="voll" cx="-17" cy="-7" r="5.4"/><circle class="voll" cx="17" cy="-7" r="5.4"/><circle class="glanz" cx="-15.2" cy="-9" r="1.8"/><circle class="glanz" cx="18.8" cy="-9" r="1.8"/><path class="voll" d="M-11 7Q0 10 11 7 9.5 20 0 20-9.5 20-11 7Z"/><path class="zunge" d="M-5.5 17.2Q0 12.5 5.5 17.2 3 19.6 0 19.6-3 19.6-5.5 17.2Z"/></g>
+        </svg>
+      </div>
     </div>
   </div>
 
-  <p class="stand"><strong id="stand-titel">Stich für Stich näher</strong> <span id="stand">Alle 20 Minuten kommt einer dazu. Ist die Naht zu, wird umarmt.</span></p>
+  <section class="liste" aria-labelledby="liste-titel">
+    <h2 id="liste-titel">Festgehalten</h2>
+    <p>Drück den Knopf, dann springt mein Herz heraus und will zu Corinna. Wie lange hältst du es fest?</p>
+    <ol id="liste" aria-busy="true"></ol>
+    <p class="fuss" id="liste-fuss" role="status"></p>
+  </section>
 
-  <aside class="etikett" aria-label="Pflegeetikett">
-    <h2>Umarmung</h2>
-    <p>Größe: genau zwei<br>95&nbsp;% Vorfreude, 5&nbsp;% kalte Hände</p>
-    <ul>
-      <li><svg viewBox="0 0 32 32"><path d="M3 24h26c0-7-3.5-12-9.5-12H9M9 12C5.5 13 3.5 18 3 24"/><use href="#herz" x="11" y="14.5" width="9" height="8"/></svg>Warm halten</li>
-      <li><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.5"/><path d="m6.5 12.5 3 3.5-3 3.5M25.5 12.5l-3 3.5 3 3.5"/><use href="#herz" x="11.5" y="12" width="9" height="8.5"/></svg>Täglich drücken</li>
-      <li><svg viewBox="0 0 32 32"><path d="M5 5h22v22H5zM3 3l26 26M29 3 3 29"/><circle cx="16" cy="16" r="8"/></svg>Nicht schleudern</li>
-      <li><svg viewBox="0 0 32 32"><path d="M4 25h24M16 7v3"/><path d="M16 10 4 20.5V25M16 10l12 10.5V25M16 7c0-3 3.5-3 3.5-.5"/><use href="#herz" x="8" y="16.5" width="8" height="7.5"/><use href="#herz" x="16" y="16.5" width="8" height="7.5"/></svg>Nur paarweise lagern</li>
-    </ul>
-    <p><span id="einloesen">Einlösbar ab</span><br><time id="termin" datetime="2026-12-28T13:00:00+01:00">Montag, 28. Dezember 2026, 13:00 Uhr</time></p>
-  </aside>
+  <div class="daneben">
+    <p class="stand"><strong id="stand-titel">Stich für Stich näher</strong> <span id="stand">Alle 20 Minuten kommt einer dazu. Ist die Naht zu, wird umarmt.</span></p>
+
+    <aside class="etikett" aria-label="Pflegeetikett">
+      <h2>Umarmung</h2>
+      <p>Größe: genau zwei<br>95&nbsp;% Vorfreude, 5&nbsp;% kalte Hände</p>
+      <ul>
+        <li><svg viewBox="0 0 32 32"><path d="M3 24h26c0-7-3.5-12-9.5-12H9M9 12C5.5 13 3.5 18 3 24"/><use href="#herz" x="11" y="14.5" width="9" height="8"/></svg>Warm halten</li>
+        <li><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.5"/><path d="m6.5 12.5 3 3.5-3 3.5M25.5 12.5l-3 3.5 3 3.5"/><use href="#herz" x="11.5" y="12" width="9" height="8.5"/></svg>Täglich drücken</li>
+        <li><svg viewBox="0 0 32 32"><path d="M5 5h22v22H5zM3 3l26 26M29 3 3 29"/><circle cx="16" cy="16" r="8"/></svg>Nicht schleudern</li>
+        <li><svg viewBox="0 0 32 32"><path d="M4 25h24M16 7v3"/><path d="M16 10 4 20.5V25M16 10l12 10.5V25M16 7c0-3 3.5-3 3.5-.5"/><use href="#herz" x="8" y="16.5" width="8" height="7.5"/><use href="#herz" x="16" y="16.5" width="8" height="7.5"/></svg>Nur paarweise lagern</li>
+      </ul>
+      <p><span id="einloesen">Einlösbar ab</span><br><time id="termin" datetime="2026-12-28T13:00:00+01:00">Montag, 28. Dezember 2026, 13:00 Uhr</time></p>
+    </aside>
+  </div>
 </main>
 
-<script src="countdown.js"></script>
+<script type="module" src="countdown.js"></script>
+<script type="module" src="spiel.js"></script>
 </body>
 </html>

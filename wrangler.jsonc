@@ -1,8 +1,13 @@
 {
-  // Reine statische Seite: Cloudflare liefert einfach den Ordner "public" aus.
+  // Cloudflare liefert den Ordner "public" aus. Nur /api/ geht an die Bestenliste.
   "name": "umarmung-corinna",
+  "main": "src/bestenliste.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" },
+  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+
+  // Die Bestenliste ist ein Durable Object mit eigener kleiner Datenbank. Cloudflare legt sie beim Deploy selbst an.
+  "durable_objects": { "bindings": [{ "name": "LISTE", "class_name": "Bestenliste" }] },
+  "exports": { "Bestenliste": { "type": "durable-object", "storage": "sqlite" } },
 
   // Legt beim Deploy DNS-Eintrag und Zertifikat für die Subdomain selbst an.
   // Voraussetzung: davidschwager.com liegt als Zone im selben Cloudflare-Konto.

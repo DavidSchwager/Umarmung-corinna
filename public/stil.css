@@ -1,6 +1,8 @@
 @font-face { font-family: "Bagel Fat One"; src: url("schriften/bagel-fat-one.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Borel"; src: url("schriften/borel.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Barlow Semi Condensed"; src: url("schriften/barlow-semi-condensed.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+/* für Namen wie Štěpán, lädt nur bei Bedarf */
+@font-face { font-family: "Barlow Semi Condensed"; src: url("schriften/barlow-semi-condensed-ext.woff2") format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+100-113, U+116-12B, U+12D-130, U+133-137, U+139-13E, U+140-148, U+14A-14D, U+14F-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1CE, U+1D4, U+1E5, U+1E7, U+1E9, U+1EF, U+1FF, U+218-21B, U+21F, U+228-229, U+237, U+259, U+292, U+2BC, U+2C7, U+2C9, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1EF2-1EF9, U+2020, U+20A3, U+20BA, U+20BD, U+2113; }
 
 /* Farben aus dem Foto: Weste, Hemd, Jeans, Jeansgarn. Rot nur fürs Herz. */
 :root {
@@ -29,7 +31,7 @@ main {
   padding: calc(18px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
 
-h1, h2, .stand strong, .uhr span, #dauer, #knopf {
+h1, h2, .stand strong, .uhr span, .ausgang b, .platz, .zeit, .eintrag button, #knopf {
   font-family: "Bagel Fat One", "Arial Rounded MT Bold", "Arial Black", sans-serif;
   font-weight: 400;
 }
@@ -67,7 +69,7 @@ h1 {
   transform-origin: 50% 88%;
   transition: transform .28s cubic-bezier(.3, 1.4, .5, 1);
 }
-.drueckt .paar { transform: scale(.93, 1.03); }
+.spielt .paar { transform: scale(.96, 1.015); }
 
 .stoff {
   left: calc(-20 * var(--e));
@@ -113,11 +115,11 @@ h1 {
   text-shadow: 0 1px 1px #14284a;
 }
 
-.satz, .urteil {
+.satz, .ausgang {
   top: calc(165 * var(--e));
   display: grid;
   justify-items: center;
-  width: calc(310 * var(--e));
+  width: calc(316 * var(--e));
   color: var(--creme);
   font: 400 calc(18 * var(--e)) / 1 "Borel", "Comic Sans MS", cursive;
   text-align: center;
@@ -125,10 +127,11 @@ h1 {
   transition: opacity .18s;
 }
 .satz img { width: calc(212 * var(--e)); height: auto; margin-block: calc(-4 * var(--e)) calc(6 * var(--e)); }
-.urteil { opacity: 0; align-content: center; height: calc(86 * var(--e)); line-height: 1.35; }
-#dauer { font-size: calc(30 * var(--e)); line-height: 1.1; margin-bottom: calc(8 * var(--e)); }
-.drueckt .satz, .geurteilt .satz { opacity: 0; }
-.drueckt .urteil, .geurteilt .urteil { opacity: 1; }
+.ausgang { top: calc(157 * var(--e)); opacity: 0; }
+.ausgang b { font-size: calc(26 * var(--e)); line-height: 1; }
+#urteil { font-size: calc(17 * var(--e)); line-height: calc(37 * var(--e)); white-space: nowrap; }
+.spielt .satz, .fertig .satz, .hinweis .satz { opacity: 0; }
+.spielt .ausgang, .fertig .ausgang, .hinweis .ausgang { opacity: 1; }
 
 /* ---------- Der Knopf ist ein Jeansknopf ---------- */
 #knopf {
@@ -156,8 +159,27 @@ h1 {
   transition: scale .16s, box-shadow .16s;
 }
 #knopf:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-@media (hover: hover) { #knopf:hover { scale: 1.04; } }
-.drueckt #knopf {
+#knopf::before {                                      /* das Loch, aus dem der Faden kommt */
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 26%;
+  height: 26%;
+  margin: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 70%, #3c1b08, #160802 70%);
+  box-shadow: 0 0 0 calc(2 * var(--e)) #a55a26, 0 calc(2 * var(--e)) 0 calc(2 * var(--e)) #ffdcb4;
+  scale: 0;
+  transition: scale .16s;
+}
+#knopf { animation: pochen 2.8s 2s ease-in-out infinite; }
+@keyframes pochen { 0%, 12%, 22%, 32%, 100% { scale: 1; } 6% { scale: 1.045; } 17% { scale: 1.03; } }
+@media (hover: hover) { #knopf:hover { animation: none; scale: 1.04; } }
+.spielt #knopf { color: #0000; text-shadow: none; cursor: grabbing; }
+.spielt #knopf::before { scale: 1; }
+.fertig #knopf { animation: none; }
+.spielt #knopf {
+  animation: none;
   scale: .94;
   box-shadow:
     inset 0 calc(3 * var(--e)) calc(7 * var(--e)) #5a2c0f,
@@ -165,7 +187,107 @@ h1 {
     0 calc(1 * var(--e)) calc(2 * var(--e)) #0b1830b3;
 }
 
+/* ---------- Das Herz an der Leine ---------- */
+.spiel { inset: 0; pointer-events: none; visibility: hidden; }
+.spielt .spiel, .flieht .spiel { visibility: visible; }
+.flieht .leine { visibility: hidden; }
+.leine { position: absolute; inset: 0; overflow: visible; }
+#hand { fill: #fff3; stroke: #fff; stroke-width: 2.5; stroke-dasharray: 9 7; stroke-linecap: round; }
+.ausreisser {
+  position: absolute;
+  left: calc(-66 * var(--e));                          /* Nullpunkt ist die Mitte des Herzens */
+  top: calc(-62 * var(--e));
+  width: calc(132 * var(--e));
+  transform-origin: calc(66 * var(--e)) calc(62 * var(--e));
+  will-change: transform;
+}
+.ausreisser img { display: block; width: 100%; height: auto; }
+.ausreisser svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #4b0d08; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.ausreisser g { display: none; }
+[data-miene="froh"] .froh, [data-miene="trotzig"] .trotzig, [data-miene="frech"] .frech { display: inline; }
+.ausreisser .voll { fill: #4b0d08; stroke: none; }
+.ausreisser .glanz { fill: #fff; stroke: none; }
+.ausreisser .zunge { fill: #ff8d86; stroke: none; }
+
+/* ---------- Namensbänder: im Formular auf der Tasche und in der Liste ---------- */
+.band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: repeating-linear-gradient(90deg, #0000 0 2px, #3a2a220a 2px 3px), linear-gradient(#fefdf9, #f3eee1);
+  box-shadow: 0 1px 2px #6b451255, 0 6px 10px -6px #6b451299;
+}
+.band::before, .band::after {                          /* links und rechts angenäht */
+  content: "";
+  position: absolute;
+  inset: 5px auto 5px 6px;
+  width: 2.5px;
+  background: repeating-linear-gradient(var(--rot) 0 6px, #0000 6px 10px);
+}
+.band::after { inset: 5px 6px 5px auto; }
+.name { color: #c02c18; font-family: "Borel", "Comic Sans MS", cursive; font-weight: 400; }
+.name.druck { padding-top: 0; font-family: "Barlow Semi Condensed", Arial, sans-serif; font-weight: 500; }   /* Buchstaben, die Borel nicht kann */
+
+.eintrag { top: calc(217 * var(--e)); width: calc(316 * var(--e)); animation: annaehen .35s ease-out; }
+.eintrag[hidden] { display: none; }
+.eintrag .band { height: calc(45 * var(--e)); padding: 0 calc(5 * var(--e)) 0 23px; box-shadow: 0 1px 2px #14284a99, 0 5px 9px -3px #14284a99; }
+.eintrag .band::after { content: none; }
+.eintrag input {
+  flex: 1;
+  height: 100%;
+  padding: .5em 0 0;                                   /* Borel sitzt hoch in der Zeile */
+  border: 0;
+  background: none;
+  font-size: max(16px, 19 * var(--e));                 /* unter 16px zoomt das iPhone hinein */
+  -webkit-user-select: text;
+  user-select: text;
+}
+.eintrag input::placeholder { color: #7d6353; opacity: 1; }
+.eintrag input:focus { outline: none; }
+.eintrag .band:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 1px; }
+.eintrag button {
+  flex: none;
+  height: calc(35 * var(--e));
+  padding: 0 calc(11 * var(--e));
+  border: 0;
+  border-radius: calc(4 * var(--e));
+  background: var(--garn);
+  color: var(--schoko);
+  font-size: calc(17 * var(--e));
+  cursor: pointer;
+}
+.eintrag button:hover { background: #f7b34d; }
+.eintrag button:disabled { opacity: .55; cursor: default; }
+.eintrag button:focus-visible { outline: 3px solid var(--schoko); outline-offset: 1px; }
+@keyframes annaehen { from { opacity: 0; translate: 0 -10px; rotate: -2deg; } }
+
+.liste { width: min(100%, 380px); }
+.liste h2 { font-size: 38px; line-height: 1.05; }
+.liste h2, .liste p { text-align: center; }
+.liste p { margin-top: 4px; text-wrap: pretty; }
+.liste ol { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.liste li { display: flex; align-items: center; gap: 10px; }
+.liste .platz { position: relative; flex: none; width: 27px; font-size: 24px; line-height: 1; text-align: right; }
+.liste .platz svg { position: absolute; right: -7px; top: 50%; width: 38px; overflow: visible; color: var(--rot); translate: 0 -48%; z-index: -1; }
+.liste .platz:has(svg) { z-index: 0; padding-right: 7px; color: var(--creme); font-size: 18px; }
+.liste .band { flex: 1; justify-content: space-between; min-height: 45px; padding: 0 18px; }
+.liste li:nth-child(3n + 1) .band { rotate: -.5deg; }
+.liste li:nth-child(3n) .band { rotate: .6deg; }
+.liste .name { overflow: hidden; padding-top: .62em; font-size: 20px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.liste .name.druck { padding-top: 0; font-size: 21px; }
+.liste .zeit { flex: none; font-size: 19px; }
+.liste .ich .band { outline: 2.5px dashed var(--garn); outline-offset: -5px; }       /* dein Band ist mit Gold umstickt */
+.liste .ich .band::before, .liste .ich .band::after { content: none; }
+.liste .neu .band { animation: annaehen .5s .25s cubic-bezier(.3, 1.5, .6, 1) backwards; }
+.liste .abstand { margin-top: 10px; }
+.liste .leer .band { background: none; box-shadow: none; outline: 2px dashed #3a2a2266; outline-offset: -2px; }
+.liste .leer .band::before, .liste .leer .band::after { content: none; }
+.liste .fuss { margin-top: 10px; }
+.liste .fuss:empty { margin: 0; }
+
 /* ---------- Text und Etikett ---------- */
+.daneben { display: contents; }
 .stand { max-width: 25em; text-align: center; text-wrap: pretty; }
 .stand strong { display: block; font-size: 1.35em; line-height: 1.25; }
 
@@ -192,12 +314,12 @@ h1 {
 .etikett svg { flex: none; width: 32px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
 .etikett use { --stich: 0; color: var(--rot); stroke: none; }
 
-.nur-vorlesen { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Großer Bildschirm: Text links, Tasche rechts ---------- */
 @media (min-width: 860px) {
   main {
-    grid-template: 1fr auto auto auto 1fr / minmax(0, 1fr) auto;
+    grid-template: 1fr repeat(4, auto) 1fr / minmax(0, 1fr) auto;
     justify-items: start;
     column-gap: clamp(32px, 4vw, 64px);
     max-width: 1360px;
@@ -206,19 +328,30 @@ h1 {
     padding: 24px 40px;
   }
   h1 { grid-row: 2; margin: 0; font-size: clamp(64px, 8.6vw, 130px); line-height: .92; text-align: left; }
-  .stand { grid-row: 3; text-align: left; font-size: 20px; }
-  .etikett { grid-row: 4; }
-  .buehne { grid-area: 1 / -2 / -1 / -1; align-self: center; --breite: clamp(330px, (100svh - 84px) * .551, min(42vw, 540px)); }
+  .liste { grid-row: 3; }
+  .liste h2, .liste p { text-align: left; }
+  .liste .fuss { padding-left: 37px; }
+  .stand { grid-row: 4; text-align: left; font-size: 20px; }
+  .etikett { grid-row: 5; }
+  .buehne {                                            /* bleibt stehen, während die Liste vorbeizieht */
+    --breite: clamp(330px, (100svh - 84px) * .551, min(42vw, 540px));
+    grid-area: 1 / -2 / -1 / -1;
+    position: sticky;
+    top: max(24px, (100svh - 726 * var(--e)) / 2);
+    align-self: start;
+  }
 }
 @media (min-width: 1180px) {
-  main { grid-template: 1fr auto auto 1fr / minmax(0, 1fr) auto auto; row-gap: 36px; }
+  main { grid-template: 1fr repeat(2, auto) 1fr / minmax(0, 1fr) auto auto; row-gap: 32px; max-width: 1480px; }
   h1 { grid-column: 1 / 3; }
   .buehne { --breite: clamp(330px, (100svh - 84px) * .551, min(38vw, 540px)); }
-  .stand { max-width: 15em; padding-top: 14px; }
-  .etikett { grid-area: 3 / 2; rotate: 2deg; }
+  .liste { grid-column: 2; width: clamp(300px, 26vw, 370px); }
+  .daneben { grid-area: 3 / 1; display: grid; gap: 32px; align-content: start; }
+  .stand, .etikett { grid-row: auto; }
+  .stand { max-width: 15em; padding-top: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before { transition: none !important; }
-  .drueckt .paar { transform: none; }
+  *, *::before { transition: none !important; animation: none !important; }
+  .spielt .paar { transform: none; }
 }
