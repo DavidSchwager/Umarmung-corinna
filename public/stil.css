@@ -1,0 +1,224 @@
+@font-face { font-family: "Bagel Fat One"; src: url("schriften/bagel-fat-one.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Borel"; src: url("schriften/borel.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("schriften/barlow-semi-condensed.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+/* Farben aus dem Foto: Weste, Hemd, Jeans, Jeansgarn. Rot nur fürs Herz. */
+:root {
+  color-scheme: light;
+  --butter: #f7d87a;
+  --schoko: #3a2a22;
+  --creme: #fff3d6;
+  --garn: #eb9e2f;
+  --rot: #e8452f;
+}
+
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+
+body {
+  background: var(--butter) url("bilder/stoff.webp") 0 0 / 128px;
+  color: var(--schoko);
+  font: 500 18px/1.45 "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  overflow-x: clip;
+}
+
+main {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  overflow-x: clip;
+  padding: calc(18px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+h1, h2, .stand strong, .uhr span, #dauer, #knopf {
+  font-family: "Bagel Fat One", "Arial Rounded MT Bold", "Arial Black", sans-serif;
+  font-weight: 400;
+}
+
+/* --em = Breite der Zeile, kommt aus countdown.js */
+h1 {
+  --em: 8.1;
+  position: relative;
+  z-index: 1;
+  margin-bottom: -22px;
+  font-size: min(64px, calc((100vw - 32px) / var(--em)));
+  line-height: 1;
+  letter-spacing: -.01em;
+  text-align: center;
+}
+
+/* ---------- Bühne: 400 Einheiten (--e) breit, die Tasche beginnt bei 290 ---------- */
+.buehne {
+  --breite: min(100vw - 32px, 430px);
+  --e: calc(var(--breite) / 400);
+  position: relative;
+  width: var(--breite);
+  height: calc(726 * var(--e));
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.buehne > * { position: absolute; }
+
+.paar {
+  left: calc(27 * var(--e));
+  top: 0;
+  width: calc(346 * var(--e));
+  height: auto;
+  transform-origin: 50% 88%;
+  transition: transform .28s cubic-bezier(.3, 1.4, .5, 1);
+}
+.drueckt .paar { transform: scale(.93, 1.03); }
+
+.stoff {
+  left: calc(-20 * var(--e));
+  top: calc(278 * var(--e));
+  width: calc(440 * var(--e));
+  height: auto;
+  pointer-events: none;
+}
+
+.herzen { inset: 0; pointer-events: none; }
+.herzen svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.filz { fill: currentColor; }
+.stich { fill: none; stroke: #fff; stroke-opacity: var(--stich, .6); stroke-width: 1.1; stroke-dasharray: 2.4 1.9; stroke-linecap: round; }
+
+/* ---------- Naht ---------- */
+.naht { left: 0; top: calc(290 * var(--e)); width: 100%; overflow: visible; pointer-events: none; }
+#kreide { fill: none; stroke: #fff; stroke-opacity: .5; stroke-width: 1.5; }
+.garn { fill: none; stroke-linecap: round; }
+.garn > :nth-child(1) { stroke: #101f3a; stroke-opacity: .5; stroke-width: 4.6; transform: translate(.7px, 1.3px); }
+.garn > :nth-child(2) { stroke: var(--garn); stroke-width: 3.3; }
+.garn > :nth-child(3) { stroke: #ffdc9a; stroke-width: 1; transform: translate(-.3px, -.7px); }
+.saum > * { stroke-dasharray: 5.4 6.2; }
+.niete circle { fill: url(#kupfer); stroke: #5c2f12; stroke-width: .7; }
+.nadelschatten { fill: #101f3a; fill-opacity: .4; transform: translate(-1px, 4px); }
+
+/* ---------- Was auf der Tasche steht ---------- */
+.inhalt { inset: calc(290 * var(--e)) 0 0; }
+.inhalt > * { position: absolute; left: 50%; transform: translateX(-50%); }
+
+.uhr { top: calc(63 * var(--e)); display: flex; gap: calc(20 * var(--e)); }
+.uhr div { display: grid; grid-template-columns: repeat(2, calc(48.5 * var(--e))); justify-content: center; justify-items: center; }
+.uhr i {
+  width: calc(54 * var(--e));
+  height: calc(70 * var(--e));
+  background: url("bilder/ziffern.webp") calc(var(--z, 0) * 100% / 9) 0 / 1000% 100% no-repeat;
+}
+.uhr span {
+  grid-column: 1 / -1;
+  margin-top: calc(-4 * var(--e));
+  color: var(--creme);
+  font-size: calc(15 * var(--e));
+  line-height: 1.1;
+  text-shadow: 0 1px 1px #14284a;
+}
+
+.satz, .urteil {
+  top: calc(165 * var(--e));
+  display: grid;
+  justify-items: center;
+  width: calc(310 * var(--e));
+  color: var(--creme);
+  font: 400 calc(18 * var(--e)) / 1 "Borel", "Comic Sans MS", cursive;
+  text-align: center;
+  text-shadow: 0 1px 0 #14284a, 0 1px 2px #14284a;
+  transition: opacity .18s;
+}
+.satz img { width: calc(212 * var(--e)); height: auto; margin-block: calc(-4 * var(--e)) calc(6 * var(--e)); }
+.urteil { opacity: 0; align-content: center; height: calc(86 * var(--e)); line-height: 1.35; }
+#dauer { font-size: calc(30 * var(--e)); line-height: 1.1; margin-bottom: calc(8 * var(--e)); }
+.drueckt .satz, .geurteilt .satz { opacity: 0; }
+.drueckt .urteil, .geurteilt .urteil { opacity: 1; }
+
+/* ---------- Der Knopf ist ein Jeansknopf ---------- */
+#knopf {
+  top: calc(268 * var(--e));
+  width: calc(108 * var(--e));
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #0000 calc(41 * var(--e)), #6b3512 calc(41.5 * var(--e)) calc(42.5 * var(--e)), #ffd9b0 calc(43.5 * var(--e)) calc(44.5 * var(--e)), #0000 calc(45.5 * var(--e))),
+    radial-gradient(circle at 34% 26%, #ffe9cd, #f3b984 26%, #dc9259 54%, #b9692f 82%, #8c4a1c);
+  box-shadow:
+    inset 0 calc(1.5 * var(--e)) calc(1 * var(--e)) #fff2dc,
+    inset 0 calc(-2 * var(--e)) calc(3 * var(--e)) #6b3512,
+    0 0 0 calc(1 * var(--e)) #5a2c0f,
+    0 calc(5 * var(--e)) calc(7 * var(--e)) #0b1830b3;
+  color: #43200a;
+  font-size: calc(21 * var(--e));
+  line-height: 1.02;
+  text-shadow: 0 1px 0 #ffe0bd;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale .16s, box-shadow .16s;
+}
+#knopf:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+@media (hover: hover) { #knopf:hover { scale: 1.04; } }
+.drueckt #knopf {
+  scale: .94;
+  box-shadow:
+    inset 0 calc(3 * var(--e)) calc(7 * var(--e)) #5a2c0f,
+    0 0 0 calc(1 * var(--e)) #5a2c0f,
+    0 calc(1 * var(--e)) calc(2 * var(--e)) #0b1830b3;
+}
+
+/* ---------- Text und Etikett ---------- */
+.stand { max-width: 25em; text-align: center; text-wrap: pretty; }
+.stand strong { display: block; font-size: 1.35em; line-height: 1.25; }
+
+.etikett {
+  position: relative;
+  width: min(100%, 308px);
+  padding: 34px 26px 24px;
+  background: repeating-linear-gradient(#0000 0 2px, #3a2a220a 2px 3px), linear-gradient(100deg, #fdfcf8, #f3efe4);
+  box-shadow: 0 1px 0 #fff inset, 0 1px 2px #6b451255, 0 12px 22px -8px #6b451288;
+  font-size: 17px;
+  line-height: 1.35;
+  rotate: -2deg;
+}
+.etikett::before {
+  content: "";
+  position: absolute;
+  inset: 12px 14px auto;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--rot) 0 9px, #0000 9px 15px);
+}
+.etikett h2 { font-size: 32px; line-height: 1.1; margin-bottom: 4px; }
+.etikett ul { list-style: none; padding: 14px 0; display: grid; gap: 8px; }
+.etikett li { display: flex; align-items: center; gap: 12px; }
+.etikett svg { flex: none; width: 32px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+.etikett use { --stich: 0; color: var(--rot); stroke: none; }
+
+.nur-vorlesen { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Großer Bildschirm: Text links, Tasche rechts ---------- */
+@media (min-width: 860px) {
+  main {
+    grid-template: 1fr auto auto auto 1fr / minmax(0, 1fr) auto;
+    justify-items: start;
+    column-gap: clamp(32px, 4vw, 64px);
+    max-width: 1360px;
+    min-height: 100svh;
+    margin-inline: auto;
+    padding: 24px 40px;
+  }
+  h1 { grid-row: 2; margin: 0; font-size: clamp(64px, 8.6vw, 130px); line-height: .92; text-align: left; }
+  .stand { grid-row: 3; text-align: left; font-size: 20px; }
+  .etikett { grid-row: 4; }
+  .buehne { grid-area: 1 / -2 / -1 / -1; align-self: center; --breite: clamp(330px, (100svh - 84px) * .551, min(42vw, 540px)); }
+}
+@media (min-width: 1180px) {
+  main { grid-template: 1fr auto auto 1fr / minmax(0, 1fr) auto auto; row-gap: 36px; }
+  h1 { grid-column: 1 / 3; }
+  .buehne { --breite: clamp(330px, (100svh - 84px) * .551, min(38vw, 540px)); }
+  .stand { max-width: 15em; padding-top: 14px; }
+  .etikett { grid-area: 3 / 2; rotate: 2deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { transition: none !important; }
+  .drueckt .paar { transform: none; }
+}

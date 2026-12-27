@@ -1,0 +1,10 @@
+{
+  // Reine statische Seite: Cloudflare liefert einfach den Ordner "public" aus.
+  "name": "umarmung-corinna",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+
+  // Legt beim Deploy DNS-Eintrag und Zertifikat für die Subdomain selbst an.
+  // Voraussetzung: davidschwager.com liegt als Zone im selben Cloudflare-Konto.
+  "routes": [{ "pattern": "umarmung.davidschwager.com", "custom_domain": true }]
+}
